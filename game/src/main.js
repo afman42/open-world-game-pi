@@ -217,10 +217,18 @@ let lastTs = performance.now();
 function step(dt) {
   state.time += dt;
 
-  // Drift clouds gently in all modes so even shot modes feel alive
+  // Drift clouds and soar birds gently in all modes so even shot modes feel alive
   for (const c of world.clouds) {
     c.x += c.speed * dt;
     if (c.x - c.rx > world.width) c.x = -c.rx;
+  }
+  for (const b of world.birds) {
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.wingPhase += b.wingSpeed * dt;
+    if (b.x > world.width + 60) b.x = -60;
+    if (b.y < -60) b.y = world.height + 60;
+    else if (b.y > world.height + 60) b.y = -60;
   }
 
   if (state.mode === 'play') {

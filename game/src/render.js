@@ -1029,6 +1029,38 @@ export function createRenderer(canvas, initialWorld) {
     for (const s of entities.shards) {
       if (!s.collected && inView(s.x, s.y)) drawList.push({ y: s.y, draw: () => drawShard(s, time) });
     }
+    for (const ln of world.lanterns || []) {
+      if (!inView(ln.x, ln.y)) continue;
+      drawList.push({
+        y: ln.y,
+        draw: () => {
+          ctx.save();
+          ctx.translate(ln.x, ln.y);
+          ctx.fillStyle = 'rgba(14, 18, 26, 0.28)';
+          ctx.beginPath();
+          ctx.ellipse(2, 4, 7, 3.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#4a3525';
+          ctx.fillRect(-2, -22, 4, 24);
+          ctx.fillRect(-2, -22, 9, 3);
+          const flick = 0.85 + 0.15 * Math.sin(time * 5.2 + ln.phase);
+          if (dusk > 0.08) {
+            const halo = ctx.createRadialGradient(6, -17, 2, 6, -17, 46);
+            halo.addColorStop(0, `rgba(255, 212, 112, ${(0.25 + dusk * 0.45) * flick})`);
+            halo.addColorStop(1, 'rgba(255, 180, 70, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(6, -17, 46, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#ffd978';
+          ctx.beginPath();
+          ctx.arc(6, -17, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        },
+      });
+    }
     for (const b of entities.beacons) {
       if (inView(b.x, b.y)) drawList.push({ y: b.y, draw: () => drawBeacon(b, time) });
     }
@@ -1069,7 +1101,29 @@ export function createRenderer(canvas, initialWorld) {
       ctx.restore();
     }
 
-    // 7) Drifting clouds + soft ground shadows
+    // 7) Drifting clouds + soft ground shadows + soaring valley birds
+    for (const b of world.birds || []) {
+      if (b.x < camX - 50 || b.x > camX + viewW + 50 || b.y < camY - 50 || b.y > camY + viewH + 50) continue;
+      const flap = Math.sin(b.wingPhase) * 5 * b.scale;
+      const s = b.scale;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(18, 26, 36, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(b.x + 14 - 8 * s, b.y + 22 + flap * 0.5);
+      ctx.quadraticCurveTo(b.x + 14, b.y + 18, b.x + 14 + 8 * s, b.y + 22 + flap * 0.5);
+      ctx.stroke();
+
+      ctx.strokeStyle = dusk > 0.5 ? '#d9e3f0' : '#2d3a4a';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(b.x - 9 * s, b.y + flap);
+      ctx.quadraticCurveTo(b.x - 3 * s, b.y - 4 * s, b.x, b.y);
+      ctx.quadraticCurveTo(b.x + 3 * s, b.y - 4 * s, b.x + 9 * s, b.y + flap);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     for (const c of world.clouds) {
       if (c.x + c.rx < camX - 80 || c.x - c.rx > camX + viewW + 80) continue;
       if (c.y + c.ry < camY - 80 || c.y - c.ry > camY + viewH + 80) continue;

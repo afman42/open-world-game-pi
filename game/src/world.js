@@ -264,6 +264,40 @@ export function createWorld(seed = 1) {
     });
   }
 
+  // Roadside lantern posts along the Lantern Road network
+  const lanterns = [];
+  for (const road of ROADS) {
+    for (let i = 0; i < road.length - 1; i++) {
+      const a = road[i];
+      const b = road[i + 1];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 60) continue;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const side = (i % 2 === 0 ? 1 : -1) * 26;
+      const lx = (a.x + b.x) * 0.5 + nx * side;
+      const ly = (a.y + b.y) * 0.5 + ny * side;
+      if (isWater(lx, ly, seed)) continue;
+      lanterns.push({ x: lx, y: ly, phase: rng() * Math.PI * 2 });
+    }
+  }
+
+  // Gliding valley birds soaring across Embervale
+  const birds = [];
+  for (let i = 0; i < 22; i++) {
+    birds.push({
+      x: rng() * WORLD.width,
+      y: rng() * WORLD.height,
+      vx: 26 + rng() * 22,
+      vy: -6 + rng() * 12,
+      wingPhase: rng() * Math.PI * 2,
+      wingSpeed: 5.5 + rng() * 3.0,
+      scale: 0.75 + rng() * 0.45,
+    });
+  }
+
   return {
     seed,
     width: WORLD.width,
@@ -273,6 +307,8 @@ export function createWorld(seed = 1) {
     colliders,
     fireflies,
     clouds,
+    lanterns,
+    birds,
   };
 }
 
