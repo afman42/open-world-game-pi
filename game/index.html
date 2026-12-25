@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Embervale — The Lantern Road</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141c26;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      user-select: none;
+    }
+    #game {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: crosshair;
+    }
+    #status {
+      position: fixed;
+      left: 12px;
+      bottom: 6px;
+      font-size: 11px;
+      color: rgba(247, 241, 227, 0.55);
+      pointer-events: none;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game" aria-label="Embervale — The Lantern Road"></canvas>
+  <div id="status" aria-live="polite">Embervale · Loading world…</div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
